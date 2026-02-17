@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>選択制確定給付企業年金シミュレーター</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Meiryo, 'メイリオ', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .form-section h2 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-section h2::before {
+            content: '●';
+            color: #667eea;
+            margin-right: 10px;
+            font-size: 14px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-group label .required {
+            color: #e74c3c;
+            margin-left: 5px;
+            font-size: 12px;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group input[type="number"] {
+            text-align: right;
+        }
+
+        .unit {
+            font-size: 13px;
+            color: #777;
+            margin-top: 5px;
+        }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .results.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .result-section h2 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .comparison-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .comparison-card h3 {
+            font-size: 16px;
+            color: #667eea;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .comparison-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .comparison-item:last-child {
+            border-bottom: none;
+        }
+
+        .comparison-label {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .comparison-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .highlight-box h3 {
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .highlight-value {
+            font-size: 36px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .highlight-sub {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .benefit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .benefit-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .benefit-item-label {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .benefit-item-value {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .info-note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #856404;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+
+            header h1 {
+                font-size: 22px;
+            }
+
+            .form-grid,
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .highlight-value {
+                font-size: 28px;
+            }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-size: 16px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>選択制確定給付企業年金シミュレーター</h1>
+            <p>給与の一部を年金制度に積み立てた場合の社会保険料・税金・将来給付額を試算します</p>
+        </header>
+
+        <div class="content">
+            <form id="pensionForm">
+                <div class="form-section">
+                    <h2>基本情報</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>社員区分 <span class="required">*</span></label>
+                            <select id="employeeType" required>
+                                <option value="">選択してください</option>
+                                <option value="ドライバー職">ドライバー職</option>
+                                <option value="総合職・一般職">総合職・一般職</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>都道府県 <span class="required">*</span></label>
+                            <select id="prefecture" required>
+                                <option value="">選択してください</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>職位 <span class="required">*</span></label>
+                            <select id="position" required>
+                                <option value="">選択してください</option>
+                                <option value="従業員">従業員</option>
+                                <option value="役員">役員</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>性別 <span class="required">*</span></label>
+                            <select id="gender" required>
+                                <option value="">選択してください</option>
+                                <option value="男性">男性</option>
+                                <option value="女性">女性</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>生年月日 <span class="required">*</span></label>
+                            <input type="date" id="birthDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>退職予定年齢 <span class="required">*</span></label>
+                            <input type="number" id="retirementAge" value="60" min="50" max="75" required>
+                            <span class="unit">歳</span>
+                        </div>
+                        <div class="form-group">
+                            <label>配偶者控除の対象</label>
+                            <select id="spouseDeduction">
+                                <option value="なし">なし</option>
+                                <option value="あり">あり</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>給与情報</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>月額給与 <span class="required">*</span></label>
+                            <input type="number" id="monthlySalary" placeholder="336000" required>
+                            <span class="unit">円（交通費を除く）</span>
+                        </div>
+                        <div class="form-group">
+                            <label>通勤費月額</label>
+                            <input type="number" id="commuteAllowance" value="0">
+                            <span class="unit">円</span>
+                        </div>
+                        <div class="form-group">
+                            <label>賞与支給額（1回分） <span class="required">*</span></label>
+                            <input type="number" id="bonusAmount" placeholder="181000" required>
+                            <span class="unit">円</span>
+                        </div>
+                        <div class="form-group">
+                            <label>賞与支給回数 <span class="required">*</span></label>
+                            <input type="number" id="bonusCount" value="2" min="0" max="6" required>
+                            <span class="unit">回/年</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>年金制度への積立額</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>給与における選択額 <span class="required">*</span></label>
+                            <input type="number" id="monthlySavings" placeholder="10000" required>
+                            <span class="unit">円/月</span>
+                        </div>
+                        <div class="form-group">
+                            <label>賞与における選択額</label>
+                            <input type="number" id="bonusSavings" value="0">
+                            <span class="unit">円/回</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="calculate-btn">試算する</button>
+            </form>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>計算中...</p>
+            </div>
+
+            <div class="results" id="results">
+                <div class="result-section">
+                    <h2>📊 月額給与の比較</h2>
+                    <div class="comparison-grid">
+                        <div class="comparison-card">
+                            <h3>現行（積立前）</h3>
+                            <div id="currentMonthly"></div>
+                        </div>
+                        <div class="comparison-card">
+                            <h3>積立後</h3>
+                            <div id="afterMonthly"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-section">
+                    <h2>🎁 賞与の比較</h2>
+                    <div class="comparison-grid">
+                        <div class="comparison-card">
+                            <h3>現行（積立前）</h3>
+                            <div id="currentBonus"></div>
+                        </div>
+                        <div class="comparison-card">
+                            <h3>積立後</h3>
+                            <div id="afterBonus"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-section">
+                    <h2>💰 年間の比較</h2>
+                    <div class="comparison-grid">
+                        <div class="comparison-card">
+                            <h3>現行（積立前）</h3>
+                            <div id="currentAnnual"></div>
+                        </div>
+                        <div class="comparison-card">
+                            <h3>積立後</h3>
+                            <div id="afterAnnual"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <h3>🎯 積立効果シミュレーション</h3>
+                    <div class="benefit-grid">
+                        <div class="benefit-item">
+                            <div class="benefit-item-label">年間積立額（本人負担）</div>
+                            <div class="benefit-item-value" id="annualSavings">-</div>
+                        </div>
+                        <div class="benefit-item">
+                            <div class="benefit-item-label">年間積立額（会社負担）</div>
+                            <div class="benefit-item-value" id="annualCompanyContribution">-</div>
+                        </div>
+                        <div class="benefit-item">
+                            <div class="benefit-item-label">社会保険料軽減</div>
+                            <div class="benefit-item-value" id="insuranceSaving">-</div>
+                        </div>
+                        <div class="benefit-item">
+                            <div class="benefit-item-label">税金軽減</div>
+                            <div class="benefit-item-value" id="taxSaving">-</div>
+                        </div>
+                        <div class="benefit-item">
+                            <div class="benefit-item-label">実質負担額</div>
+                            <div class="benefit-item-value" id="actualCost">-</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.3);">
+                        <div class="highlight-sub" id="retirementInfo">-</div>
+                        <div class="highlight-value" id="estimatedBenefit">-</div>
+                        <div class="highlight-sub">退職時の給付見込み額</div>
+                        
+                        <!-- 累計金額の詳細表示 -->
+                        <div style="margin-top: 25px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: 8px;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; font-size: 14px;">
+                                <div>
+                                    <div style="color: rgba(255,255,255,0.8); margin-bottom: 5px;">年間積立額（本人負担）累計</div>
+                                    <div style="font-size: 18px; font-weight: 600; color: #fff;" id="totalPersonalContributions">-</div>
+                                </div>
+                                <div>
+                                    <div style="color: rgba(255,255,255,0.8); margin-bottom: 5px;">年間積立額（会社負担）累計</div>
+                                    <div style="font-size: 18px; font-weight: 600; color: #fff;" id="totalCompanyContributions">-</div>
+                                </div>
+                                <div style="grid-column: 1 / -1;">
+                                    <div style="color: rgba(255,255,255,0.8); margin-bottom: 5px;">社保・税金軽減の累計</div>
+                                    <div style="font-size: 18px; font-weight: 600; color: #4ade80;" id="totalSavings">-</div>
+                                </div>
+                                <div style="grid-column: 1 / -1;">
+                                    <div style="color: rgba(255,255,255,0.8); margin-bottom: 5px;">退職までの積立年数の利息累計</div>
+                                    <div style="font-size: 18px; font-weight: 600; color: #a78bfa;" id="totalInterest">-</div>
+                                </div>
+                                <div style="grid-column: 1 / -1; margin-top: 10px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.2);">
+                                    <div style="color: rgba(255,255,255,0.8); margin-bottom: 5px;">本人の実質負担額累計</div>
+                                    <div style="font-size: 20px; font-weight: 600; color: #fbbf24;" id="totalActualCost">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-note">
+                    <strong>⚠️ 注意事項</strong><br>
+                    • この試算は概算であり、実際の給付額と異なる場合があります。<br>
+                    • 給付見込み額は年利0.7%で複利計算しています。<br>
+                    • ドライバー職の会社負担額: 給与選択額5,000円未満は月額2,000円、5,000円以上は月額3,000円<br>
+                    • 総合職・一般職の会社負担額: 0円<br>
+                    • 退職所得税や将来の年金への影響は含まれていません。
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- データファイルとスクリプトの読み込み -->
+    <script src="pension_data.js"></script>
+    <script src="pension_calculator.js"></script>
+    <script>
+        let calculator;
+
+        // ページ読み込み時の初期化
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                // PENSION_DATAはpension_data.jsから読み込まれる
+                calculator = new PensionCalculator(PENSION_DATA);
+
+                // 都道府県のドロップダウンを設定
+                const prefectureSelect = document.getElementById('prefecture');
+                PENSION_DATA.kenpo_rates.forEach(kenpo => {
+                    const option = document.createElement('option');
+                    option.value = kenpo.prefecture;
+                    option.textContent = kenpo.prefecture;
+                    prefectureSelect.appendChild(option);
+                });
+
+                // フォーム送信イベント
+                document.getElementById('pensionForm').addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    calculatePension();
+                });
+
+            } catch (error) {
+                console.error('初期化エラー:', error);
+                alert('初期化に失敗しました。ページを再読み込みしてください。');
+            }
+        });
+
+        function calculatePension() {
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('results').classList.remove('show');
+
+            setTimeout(() => {
+                try {
+                    const inputs = {
+                        employeeType: document.getElementById('employeeType').value,
+                        prefecture: document.getElementById('prefecture').value,
+                        position: document.getElementById('position').value,
+                        gender: document.getElementById('gender').value,
+                        birthDate: document.getElementById('birthDate').value,
+                        retirementAge: parseInt(document.getElementById('retirementAge').value),
+                        monthlySalary: parseInt(document.getElementById('monthlySalary').value),
+                        commuteAllowance: parseInt(document.getElementById('commuteAllowance').value) || 0,
+                        bonusAmount: parseInt(document.getElementById('bonusAmount').value),
+                        bonusCount: parseInt(document.getElementById('bonusCount').value),
+                        monthlySavings: parseInt(document.getElementById('monthlySavings').value),
+                        bonusSavings: parseInt(document.getElementById('bonusSavings').value) || 0,
+                        spouseDeduction: document.getElementById('spouseDeduction').value === 'あり'
+                    };
+
+                    const results = calculator.calculate(inputs);
+                    displayResults(results);
+
+                    document.getElementById('loading').classList.remove('show');
+                    document.getElementById('results').classList.add('show');
+                    document.getElementById('results').scrollIntoView({ 
+                        behavior: 'smooth', 
+                        block: 'start' 
+                    });
+
+                } catch (error) {
+                    console.error('計算エラー:', error);
+                    alert('計算中にエラーが発生しました: ' + error.message);
+                    document.getElementById('loading').classList.remove('show');
+                }
+            }, 500);
+        }
+
+        function displayResults(results) {
+            document.getElementById('currentMonthly').innerHTML = `
+                <div class="comparison-item">
+                    <span class="comparison-label">月額給与</span>
+                    <span class="comparison-value">${formatNumber(results.current.monthlySalary)}円</span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label">健康保険・介護保険料</span>
+                    <span class="comparison-value">${formatNumber(results.current.monthlyInsurance.health)}円</span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label">厚生年金保険料</span>
+                    <span class="comparison-value">${formatNumber(results.current.monthlyInsurance.pension)}円</span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label">雇用保険料</span>
+                    <span class="comparison-value">${formatNumber(results.current.monthlyInsurance.employment)}円</span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label"><strong>社会保険料計</strong></span>
+                    <span class="comparison-value"><strong>${formatNumber(results.current.monthlyInsurance.total)}円</strong></span>
+                </div>
+            `;
+
+            document.getElementById('afterMonthly').innerHTML = `
+                <div class="comparison-item">
+                    <span class="comparison-label">月額給与</span>
+                    <span class="comparison-value">${formatNumber(results.after.monthlySalary)}円</span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label">健康保険・介護保険料</span>
+                    <span class="comparison-value">${formatNumber(results.after.monthlyInsurance.health)}円</span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label">厚生年金保険料</span>
+                    <span class="comparison-value">${formatNumber(results.after.monthlyInsurance.pension)}円</span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label">雇用保険料</span>
+                    <span class="comparison-value">${formatNumber(results.after.monthlyInsurance.employment)}円</span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label"><strong>社会保険料計</strong></span>
+                    <span class="comparison-value"><strong>${formatNumber(results.after.monthlyInsurance.total)}円</strong></span>
+                </div>
+            `;
+
+            document.getElementById('currentBonus').innerHTML = `
+                <div class="comparison-item">
+                    <span class="comparison-label">年間賞与</span>
+                    <span class="comparison-value">${formatNumber(results.current.bonusAnnual)}円</span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label">健康保険・介護保険料</span>
+                    <span class="comparison-value">${formatNumber(results.current.bonusInsurance.health)}円</span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label">厚生年金保険料</span>
+                    <span class="comparison-value">${formatNumber(results.current.bonusInsurance.pension)}円</span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label">雇用保険料</span>
+                    <span class="comparison-value">${formatNumber(results.current.bonusInsurance.employment)}円</span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label"><strong>社会保険料計</strong></span>
+                    <span class="comparison-value"><strong>${formatNumber(results.current.bonusInsurance.total)}円</strong></span>
+                </div>
+            `;
+
+            document.getElementById('afterBonus').innerHTML = `
+                <div class="comparison-item">
+                    <span class="comparison-label">年間賞与</span>
+                    <span class="comparison-value">${formatNumber(results.after.bonusAnnual)}円</span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label">健康保険・介護保険料</span>
+                    <span class="comparison-value">${formatNumber(results.after.bonusInsurance.health)}円</span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label">厚生年金保険料</span>
+                    <span class="comparison-value">${formatNumber(results.after.bonusInsurance.pension)}円</span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label">雇用保険料</span>
+                    <span class="comparison-value">${formatNumber(results.after.bonusInsurance.employment)}円</span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label"><strong>社会保険料計</strong></span>
+                    <span class="comparison-value"><strong>${formatNumber(results.after.bonusInsurance.total)}円</strong></span>
+                </div>
+            `;
+
+            document.getElementById('currentAnnual').innerHTML = `
+                <div class="comparison-item">
+                    <span class="comparison-label">年収</span>
+                    <span class="comparison-value">${formatNumber(results.current.annualIncome)}円</span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label">社会保険料</span>
+                    <span class="comparison-value">${formatNumber(results.current.annualSocialInsurance)}円</span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label">所得税</span>
+                    <span class="comparison-value">${formatNumber(results.current.incomeTax)}円</span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label">住民税</span>
+                    <span class="comparison-value">${formatNumber(results.current.residentTax)}円</span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label"><strong>手取り額</strong></span>
+                    <span class="comparison-value"><strong>${formatNumber(results.current.takeHome)}円</strong></span>
+                </div>
+            `;
+
+            document.getElementById('afterAnnual').innerHTML = `
+                <div class="comparison-item">
+                    <span class="comparison-label">年収</span>
+                    <span class="comparison-value">${formatNumber(results.after.annualIncome)}円</span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label">社会保険料</span>
+                    <span class="comparison-value">${formatNumber(results.after.annualSocialInsurance)}円</span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label">所得税</span>
+                    <span class="comparison-value">${formatNumber(results.after.incomeTax)}円</span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label">住民税</span>
+                    <span class="comparison-value">${formatNumber(results.after.residentTax)}円</span>
+                </div>
+                <div class="comparison-item">
+                    <span class="comparison-label"><strong>手取り額</strong></span>
+                    <span class="comparison-value"><strong>${formatNumber(results.after.takeHome)}円</strong></span>
+                </div>
+            `;
+
+            document.getElementById('annualSavings').textContent = formatNumber(results.savings.annualSavings) + '円';
+            document.getElementById('annualCompanyContribution').textContent = formatNumber(results.savings.annualCompanyContribution) + '円';
+            document.getElementById('insuranceSaving').textContent = formatNumber(results.savings.socialInsuranceSaving) + '円';
+            document.getElementById('taxSaving').textContent = formatNumber(results.savings.taxSaving) + '円';
+            document.getElementById('actualCost').textContent = formatNumber(results.savings.actualCost) + '円';
+            
+            document.getElementById('retirementInfo').textContent = 
+                `現在${results.age}歳、退職まで${results.yearsToRetirement}年間積立した場合`;
+            document.getElementById('estimatedBenefit').textContent = 
+                formatNumber(results.savings.estimatedBenefit) + '円';
+            
+            // 累計金額の計算と表示
+            const yearsToRetirement = results.yearsToRetirement;
+            
+            // ① 年間積立額（本人負担）累計 = 年間積立額（本人負担）× 退職までの積立年数
+            const totalPersonalContributions = results.savings.annualSavings * yearsToRetirement;
+            
+            // ② 年間積立額（会社負担）累計 = 年間積立額（会社負担）× 退職までの積立年数
+            const totalCompanyContributions = results.savings.annualCompanyContribution * yearsToRetirement;
+            
+            // ③ 社保・税金軽減の累計 = (社会保険料軽減年額 + 税金軽減年額) × 退職までの積立年数
+            const totalSavings = (results.savings.socialInsuranceSaving + results.savings.taxSaving) * yearsToRetirement;
+            
+            // ④ 退職までの積立年数の利息累計 = 退職時の給付見込み額 - (① + ②)
+            const totalInterest = results.savings.estimatedBenefit - (totalPersonalContributions + totalCompanyContributions);
+            
+            // ⑤ 本人の実質負担額累計 = ① - ③
+            const totalActualCost = totalPersonalContributions - totalSavings;
+            
+            document.getElementById('totalPersonalContributions').textContent = formatNumber(totalPersonalContributions) + '円';
+            document.getElementById('totalCompanyContributions').textContent = formatNumber(totalCompanyContributions) + '円';
+            document.getElementById('totalSavings').textContent = formatNumber(totalSavings) + '円';
+            document.getElementById('totalInterest').textContent = formatNumber(totalInterest) + '円';
+            document.getElementById('totalActualCost').textContent = formatNumber(totalActualCost) + '円';
+        }
+
+        function formatNumber(num) {
+            return Math.floor(num).toLocaleString('ja-JP');
+        }
+    </script>
+</body>
+</html>
